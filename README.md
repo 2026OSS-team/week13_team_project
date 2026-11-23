@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # React Quiz Application
 
 ![image](https://github.com/user-attachments/assets/343e2c5f-67ae-475d-833d-53a92ad28f4a)
@@ -146,3 +147,6 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 ## License
 
 This project is open source and available under the [MIT License](LICENSE).
+=======
+# week13_team_project
+>>>>>>> 3422a19d03ec9d1ddf4e43b90e1db69a03a29823
