@@ -16,12 +16,13 @@ function QuizContainer() {
   const [quizStarted, setQuizStarted] = useState(false);
   const [timeRemaining, setTimeRemaining] = useState(30);
   const [showCorrectAnswers, setShowCorrectAnswers] = useState(false);
+  const [timeLeftList, setTimeLeftList] = useState([]);
 
   useEffect(() => {
     let timer;
     if (quizStarted && !quizCompleted && timeRemaining > 0) {
       timer = setTimeout(() => setTimeRemaining(timeRemaining - 1), 1000);
-    } else if (timeRemaining === 0) {
+    } else if (timeRemaining === 0 && timeLeftList[currentQuestionIndex] !== 0) {
       handleNextQuestion();
     }
     return () => clearTimeout(timer);
@@ -69,15 +70,23 @@ function QuizContainer() {
   };
 
   const handleAnswerSelect = (answer) => {
+    if (timeRemaining === 0) return;
     const newUserAnswers = [...userAnswers];
     newUserAnswers[currentQuestionIndex] = answer;
     setUserAnswers(newUserAnswers);
   };
 
+  const moveToQuestion = (nextIndex) => {
+    const newList = [...timeLeftList];
+    newList[currentQuestionIndex] = timeRemaining;
+    setTimeLeftList(newList);
+    setCurrentQuestionIndex(nextIndex);
+    setTimeRemaining(newList[nextIndex] ?? 30);
+  };
+
   const handleNextQuestion = () => {
     if (currentQuestionIndex < questions.length - 1) {
-      setCurrentQuestionIndex(currentQuestionIndex + 1);
-      setTimeRemaining(30);
+      moveToQuestion(currentQuestionIndex + 1);
     } else {
       setQuizCompleted(true);
     }
@@ -85,8 +94,7 @@ function QuizContainer() {
 
   const handlePreviousQuestion = () => {
     if (currentQuestionIndex > 0) {
-      setCurrentQuestionIndex(currentQuestionIndex - 1);
-      setTimeRemaining(30);
+      moveToQuestion(currentQuestionIndex - 1);
     }
   };
 
@@ -106,6 +114,7 @@ function QuizContainer() {
     setCurrentQuestionIndex(0);
     setUserAnswers([]);
     setTimeRemaining(30);
+    setTimeLeftList([]);
     setShowCorrectAnswers(false);
   };
 
@@ -150,7 +159,11 @@ function QuizContainer() {
         current={currentQuestionIndex + 1}
         total={questions.length}
       />
-      <div>Time remaining: {timeRemaining} seconds</div>
+      <div>
+        {timeRemaining === 0
+          ? "Time is up for this question"
+          : `Time remaining: ${timeRemaining} seconds`}
+      </div>
       <Question
         question={questions[currentQuestionIndex]}
         selectedAnswer={userAnswers[currentQuestionIndex]}
