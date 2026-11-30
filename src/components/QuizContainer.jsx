@@ -1,10 +1,10 @@
 // QuizContainer.js
-import React, { useState, useEffect } from 'react';
-import Question from './Question';
-import NavigationButtons from './NavigationButtons';
-import ScoreDisplay from './ScoreDisplay';
-import QuizSettings from './QuizSettings';
-import ProgressBar from './ProgressBar';
+import React, { useState, useEffect } from "react";
+import Question from "./Question";
+import NavigationButtons from "./NavigationButtons";
+import ScoreDisplay from "./ScoreDisplay";
+import QuizSettings from "./QuizSettings";
+import ProgressBar from "./ProgressBar";
 
 function QuizContainer() {
   const [questions, setQuestions] = useState([]);
@@ -28,24 +28,31 @@ function QuizContainer() {
   }, [quizStarted, quizCompleted, timeRemaining]);
 
   function decodeHTML(html) {
-    var txt = document.createElement('textarea');
+    var txt = document.createElement("textarea");
     txt.innerHTML = html;
     return txt.value;
   }
 
-  const fetchQuestions = async (category, difficulty) => {
+  const fetchQuestions = async (category, difficulty, amount) => {
     setLoading(true);
     try {
+      const params = new URLSearchParams({ amount, type: "multiple" });
+      if (category) params.append("category", category);
+      if (difficulty) params.append("difficulty", difficulty);
+
       const response = await fetch(
-        `https://opentdb.com/api.php?amount=10&category=${category}&difficulty=${difficulty}&type=multiple`
+        `https://opentdb.com/api.php?${params.toString()}`,
       );
       if (!response.ok) {
-        throw new Error('Failed to fetch questions');
+        throw new Error("Failed to fetch questions");
       }
       const data = await response.json();
       const formattedQuestions = data.results.map((q) => ({
         text: decodeHTML(q.question),
-        options: q.incorrect_answers.map(decodeHTML).concat(decodeHTML(q.correct_answer)).sort(() => Math.random() - 0.5),
+        options: q.incorrect_answers
+          .map(decodeHTML)
+          .concat(decodeHTML(q.correct_answer))
+          .sort(() => Math.random() - 0.5),
         correctAnswer: decodeHTML(q.correct_answer),
       }));
       setQuestions(formattedQuestions);
@@ -57,8 +64,8 @@ function QuizContainer() {
     }
   };
 
-  const handleStartQuiz = (category, difficulty) => {
-    fetchQuestions(category, difficulty);
+  const handleStartQuiz = (category, difficulty, amount) => {
+    fetchQuestions(category, difficulty, amount);
   };
 
   const handleAnswerSelect = (answer) => {
@@ -119,14 +126,14 @@ function QuizContainer() {
       <div>
         <ScoreDisplay score={calculateScore()} total={questions.length} />
         <button onClick={() => setShowCorrectAnswers(!showCorrectAnswers)}>
-          {showCorrectAnswers ? 'Hide' : 'Show'} Correct Answers
+          {showCorrectAnswers ? "Hide" : "Show"} Correct Answers
         </button>
         {showCorrectAnswers && (
           <div>
             {questions.map((q, index) => (
               <div key={index}>
                 <p>{q.text}</p>
-                <p>Your answer: {userAnswers[index] || 'Not answered'}</p>
+                <p>Your answer: {userAnswers[index] || "Not answered"}</p>
                 <p>Correct answer: {q.correctAnswer}</p>
               </div>
             ))}
@@ -139,7 +146,10 @@ function QuizContainer() {
 
   return (
     <div className="quiz-container">
-      <ProgressBar current={currentQuestionIndex + 1} total={questions.length} />
+      <ProgressBar
+        current={currentQuestionIndex + 1}
+        total={questions.length}
+      />
       <div>Time remaining: {timeRemaining} seconds</div>
       <Question
         question={questions[currentQuestionIndex]}
