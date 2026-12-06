@@ -20,6 +20,7 @@ function Question({ question, selectedAnswer, onAnswerSelect }) {
         <AnswerExplanation
           key={question.correctAnswer}
           answer={question.correctAnswer}
+          question={question.text}
         />
       )}
     </div>
