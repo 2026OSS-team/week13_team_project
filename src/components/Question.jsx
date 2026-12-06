@@ -1,5 +1,6 @@
 import React from "react";
 import AnswerOptions from "./AnswerOptions";
+import AnswerExplanation from "./AnswerExplanation";
 
 function Question({ question, selectedAnswer, onAnswerSelect }) {
   if (!question) {
@@ -15,6 +16,12 @@ function Question({ question, selectedAnswer, onAnswerSelect }) {
         correctAnswer={question.correctAnswer}
         onAnswerSelect={onAnswerSelect}
       />
+      {selectedAnswer !== undefined && (
+        <AnswerExplanation
+          key={question.correctAnswer}
+          answer={question.correctAnswer}
+        />
+      )}
     </div>
   );
 }
