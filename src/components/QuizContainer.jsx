@@ -28,13 +28,26 @@ function QuizContainer() {
 
   useEffect(() => {
     let timer;
+    const answered = userAnswers[currentQuestionIndex] !== undefined;
+    if (answered) {
+      return;
+    }
     if (quizStarted && !quizCompleted && timeRemaining > 0) {
       timer = setTimeout(() => setTimeRemaining(timeRemaining - 1), 1000);
-    } else if (timeRemaining === 0 && timeLeftList[currentQuestionIndex] !== 0) {
+    } else if (
+      timeRemaining === 0 &&
+      timeLeftList[currentQuestionIndex] !== 0
+    ) {
       handleNextQuestion();
     }
     return () => clearTimeout(timer);
-  }, [quizStarted, quizCompleted, timeRemaining]);
+  }, [
+    quizStarted,
+    quizCompleted,
+    timeRemaining,
+    userAnswers,
+    currentQuestionIndex,
+  ]);
 
   function decodeHTML(html) {
     var txt = document.createElement("textarea");
