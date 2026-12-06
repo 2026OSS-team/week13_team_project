@@ -25,6 +25,7 @@ function QuizContainer() {
     }
   });
   const [isNewBest, setIsNewBest] = useState(false);
+  const [lastSettings, setLastSettings] = useState(null);
 
   useEffect(() => {
     let timer;
@@ -57,6 +58,7 @@ function QuizContainer() {
 
   const fetchQuestions = async (category, difficulty, amount) => {
     setLoading(true);
+    setError(null);
     try {
       const params = new URLSearchParams({ amount, type: "multiple" });
       if (category) params.append("category", category);
@@ -65,10 +67,26 @@ function QuizContainer() {
       const response = await fetch(
         `https://opentdb.com/api.php?${params.toString()}`,
       );
+      if (response.status === 429) {
+        throw new Error("Too many requests. Please wait a few seconds and try again.");
+      }
       if (!response.ok) {
-        throw new Error("Failed to fetch questions");
+        throw new Error("Failed to fetch questions.");
       }
       const data = await response.json();
+
+      if (data.response_code === 5) {
+        throw new Error("Too many requests. Please wait a few seconds and try again.");
+      }
+      if (data.response_code === 1 || (data.results && data.results.length === 0)) {
+        throw new Error(
+          "Not enough questions for these settings. Try fewer questions or a different category/difficulty.",
+        );
+      }
+      if (data.response_code !== 0) {
+        throw new Error("Could not load questions. Please try again.");
+      }
+
       const formattedQuestions = data.results.map((q) => ({
         text: decodeHTML(q.question),
         options: q.incorrect_answers
@@ -81,13 +99,28 @@ function QuizContainer() {
       setQuizStarted(true);
       setLoading(false);
     } catch (err) {
-      setError(err.message);
+      setError(
+        err instanceof TypeError
+          ? "Could not connect. Please check your internet connection."
+          : err.message,
+      );
       setLoading(false);
     }
   };
 
   const handleStartQuiz = (category, difficulty, amount) => {
+    setLastSettings({ category, difficulty, amount });
     fetchQuestions(category, difficulty, amount);
+  };
+
+  const handleRetry = () => {
+    if (!lastSettings) return;
+    const { category, difficulty, amount } = lastSettings;
+    fetchQuestions(category, difficulty, amount);
+  };
+
+  const handleBackToSettings = () => {
+    setError(null);
   };
 
   const handleAnswerSelect = (answer) => {
@@ -159,7 +192,13 @@ function QuizContainer() {
   }
 
   if (error) {
-    return <div>Error: {error}</div>;
+    return (
+      <div className="error-box">
+        <p>{error}</p>
+        <button onClick={handleRetry}>Try Again</button>
+        <button onClick={handleBackToSettings}>Back to Settings</button>
+      </div>
+    );
   }
 
   if (!quizStarted) {
