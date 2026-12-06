@@ -17,6 +17,14 @@ function QuizContainer() {
   const [timeRemaining, setTimeRemaining] = useState(30);
   const [showCorrectAnswers, setShowCorrectAnswers] = useState(false);
   const [timeLeftList, setTimeLeftList] = useState([]);
+  const [bestScore, setBestScore] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("bestScore"));
+    } catch {
+      return null;
+    }
+  });
+  const [isNewBest, setIsNewBest] = useState(false);
 
   useEffect(() => {
     let timer;
@@ -108,6 +116,20 @@ function QuizContainer() {
     return score;
   };
 
+  useEffect(() => {
+    if (!quizCompleted || questions.length === 0) return;
+
+    const score = calculateScore();
+    const percent = Math.round((score / questions.length) * 100);
+
+    if (!bestScore || percent > bestScore.percent) {
+      const newBest = { score, total: questions.length, percent };
+      setBestScore(newBest);
+      setIsNewBest(true);
+      localStorage.setItem("bestScore", JSON.stringify(newBest));
+    }
+  }, [quizCompleted]);
+
   const handleRestartQuiz = () => {
     setQuizStarted(false);
     setQuizCompleted(false);
@@ -116,6 +138,7 @@ function QuizContainer() {
     setTimeRemaining(30);
     setTimeLeftList([]);
     setShowCorrectAnswers(false);
+    setIsNewBest(false);
   };
 
   if (loading) {
@@ -133,7 +156,12 @@ function QuizContainer() {
   if (quizCompleted) {
     return (
       <div>
-        <ScoreDisplay score={calculateScore()} total={questions.length} />
+        <ScoreDisplay
+          score={calculateScore()}
+          total={questions.length}
+          bestScore={bestScore}
+          isNewBest={isNewBest}
+        />
         <button onClick={() => setShowCorrectAnswers(!showCorrectAnswers)}>
           {showCorrectAnswers ? "Hide" : "Show"} Correct Answers
         </button>
