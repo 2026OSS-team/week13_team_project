@@ -1,5 +1,5 @@
-import React from 'react';
-import AnswerOptions from './AnswerOptions';
+import React from "react";
+import AnswerOptions from "./AnswerOptions";
 
 function Question({ question, selectedAnswer, onAnswerSelect }) {
   if (!question) {
@@ -12,6 +12,7 @@ function Question({ question, selectedAnswer, onAnswerSelect }) {
       <AnswerOptions
         options={question.options}
         selectedAnswer={selectedAnswer}
+        correctAnswer={question.correctAnswer}
         onAnswerSelect={onAnswerSelect}
       />
     </div>

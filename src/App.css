@@ -1,0 +1,15 @@
+.answer-options label {
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+
+.answer-options label.correct {
+  background-color: #e8f5e9;
+  color: #1b5e20;
+  font-weight: bold;
+}
+
+.answer-options label.wrong {
+  background-color: #ffebee;
+  color: #b71c1c;
+}
