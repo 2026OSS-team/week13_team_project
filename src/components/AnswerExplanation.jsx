@@ -4,7 +4,28 @@ import "./AnswerExplanation.css";
 const shouldSkip = (answer) =>
   !answer || !isNaN(answer) || ["True", "False"].includes(answer);
 
-function AnswerExplanation({ answer }) {
+const getSummary = async (title) => {
+  const path = encodeURIComponent(title.split(" ").join("_"));
+  const response = await fetch(
+    `https://en.wikipedia.org/api/rest_v1/page/summary/${path}`,
+  );
+  if (!response.ok) return null;
+  const data = await response.json();
+  if (data.type === "disambiguation" || !data.extract) return null;
+  return data;
+};
+
+const searchTitle = async (query) => {
+  const response = await fetch(
+    `https://en.wikipedia.org/w/rest.php/v1/search/page?q=${encodeURIComponent(query)}&limit=1`,
+  );
+  if (!response.ok) return null;
+  const data = await response.json();
+  if (data.pages.length === 0) return null;
+  return data.pages[0].title;
+};
+
+function AnswerExplanation({ answer, question }) {
   const [summary, setSummary] = useState(null);
   const [loading, setLoading] = useState(false);
 
@@ -14,16 +35,12 @@ function AnswerExplanation({ answer }) {
     const fetchSummary = async () => {
       setLoading(true);
       try {
-        const title = encodeURIComponent(answer.split(" ").join("_"));
-        const response = await fetch(
-          `https://en.wikipedia.org/api/rest_v1/page/summary/${title}`,
-        );
-        if (!response.ok) {
-          throw new Error("Not found");
-        }
-        const data = await response.json();
-        if (data.type === "disambiguation" || !data.extract) {
-          throw new Error("No summary");
+        let data = await getSummary(answer);
+        if (!data) {
+          const title = await searchTitle(`${answer} ${question}`);
+          if (title) {
+            data = await getSummary(title);
+          }
         }
         setSummary(data);
       } catch (err) {
@@ -34,7 +51,7 @@ function AnswerExplanation({ answer }) {
     };
 
     fetchSummary();
-  }, [answer]);
+  }, [answer, question]);
 
   if (shouldSkip(answer)) return null;
   if (loading)
