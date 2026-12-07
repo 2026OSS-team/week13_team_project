@@ -15,14 +15,17 @@ const getSummary = async (title) => {
   return data;
 };
 
-const searchTitle = async (query) => {
+const searchTitle = async (answer, query) => {
   const response = await fetch(
-    `https://en.wikipedia.org/w/rest.php/v1/search/page?q=${encodeURIComponent(query)}&limit=1`,
+    `https://en.wikipedia.org/w/rest.php/v1/search/page?q=${encodeURIComponent(query)}&limit=5`,
   );
   if (!response.ok) return null;
   const data = await response.json();
   if (data.pages.length === 0) return null;
-  return data.pages[0].title;
+  const match = data.pages.find((page) =>
+    page.title.toLowerCase().includes(answer.toLowerCase()),
+  );
+  return match ? match.title : data.pages[0].title;
 };
 
 function AnswerExplanation({ answer, question }) {
@@ -37,7 +40,7 @@ function AnswerExplanation({ answer, question }) {
       try {
         let data = await getSummary(answer);
         if (!data) {
-          const title = await searchTitle(`${answer} ${question}`);
+          const title = await searchTitle(answer, `${answer} ${question}`);
           if (title) {
             data = await getSummary(title);
           }
