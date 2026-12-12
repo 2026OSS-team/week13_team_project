@@ -233,22 +233,45 @@ function QuizContainer() {
     );
   }
 
+  const answered = userAnswers[currentQuestionIndex] !== undefined;
+  const timerColor =
+    timeRemaining <= 5
+      ? "text-danger"
+      : timeRemaining <= 10
+        ? "text-warning-emphasis"
+        : "";
+
   return (
     <div className="quiz-container">
+      <div className="d-flex justify-content-between align-items-end mb-2">
+        <span className="text-secondary">
+          Question {currentQuestionIndex + 1} of {questions.length}
+        </span>
+        <span className={`timer ${timerColor}`}>
+          {timeRemaining}
+          <small>s</small>
+        </span>
+      </div>
       <ProgressBar
         current={currentQuestionIndex + 1}
         total={questions.length}
       />
-      <div>
-        {timeRemaining === 0
-          ? "Time is up for this question"
-          : `Time remaining: ${timeRemaining} seconds`}
+
+      {timeRemaining === 0 && (
+        <p className="text-danger small mt-n2">Time is up for this question</p>
+      )}
+      {answered && timeRemaining > 0 && (
+        <p className="text-secondary small mt-n2">Answered · timer paused</p>
+      )}
+
+      <div className="card p-4 mb-4">
+        <Question
+          question={questions[currentQuestionIndex]}
+          selectedAnswer={userAnswers[currentQuestionIndex]}
+          onAnswerSelect={handleAnswerSelect}
+        />
       </div>
-      <Question
-        question={questions[currentQuestionIndex]}
-        selectedAnswer={userAnswers[currentQuestionIndex]}
-        onAnswerSelect={handleAnswerSelect}
-      />
+
       <NavigationButtons
         currentQuestionIndex={currentQuestionIndex}
         totalQuestions={questions.length}
