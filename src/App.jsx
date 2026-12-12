@@ -6,8 +6,8 @@ function App() {
   const [count, setCount] = useState(0)
 
   return (
-    <div className="App">
-      <h1>React Quiz Application</h1>
+    <div className="container py-4" style={{ maxWidth: '720px' }}>
+      <p className="fw-semibold text-secondary mb-4">React Quiz Application</p>
       <QuizContainer />
     </div>
   )
