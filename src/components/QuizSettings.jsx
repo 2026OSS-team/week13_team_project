@@ -40,51 +40,80 @@ function QuizSettings({ onStartQuiz }) {
     onStartQuiz(category, difficulty, amount);
   };
 
+  const categoryName =
+    categories.find((cat) => String(cat.id) === category)?.name || "Any category";
+  const difficultyName = difficulty || "any difficulty";
+  const minutes = Math.ceil((amount * 30) / 60);
+
   return (
     <div className="quiz-settings">
-      <h2>Quiz Settings</h2>
+      <h1 className="h2 fw-semibold mb-1">Pick your quiz</h1>
+      <p className="text-secondary mb-4">
+        Questions come from Open Trivia DB. You get 30 seconds for each one.
+      </p>
 
-      <select
-        value={category}
-        onChange={(e) => setCategory(e.target.value)}
-        disabled={categoryLoading}
-      >
-        <option value="">
-          {categoryLoading ? "Loading categories..." : "Any Category"}
-        </option>
-        {categories.map((cat) => (
-          <option key={cat.id} value={cat.id}>
-            {cat.name}
+      <div className="card p-4 mb-4">
+        <label htmlFor="category" className="form-label fw-semibold">
+          Category
+        </label>
+        <select
+          id="category"
+          className="form-select mb-4"
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+          disabled={categoryLoading}
+        >
+          <option value="">
+            {categoryLoading ? "Loading categories..." : "Any Category"}
           </option>
-        ))}
-      </select>
+          {categories.map((cat) => (
+            <option key={cat.id} value={cat.id}>
+              {cat.name}
+            </option>
+          ))}
+        </select>
 
-      <select
-        value={difficulty}
-        onChange={(e) => setDifficulty(e.target.value)}
-      >
-        <option value="">Any Difficulty</option>
-        {difficulties.map((diff) => (
-          <option key={diff} value={diff}>
-            {diff.charAt(0).toUpperCase() + diff.slice(1)}
-          </option>
-        ))}
-      </select>
+        <p className="form-label fw-semibold">Difficulty</p>
+        <div className="btn-group w-100 mb-4" role="group" aria-label="Difficulty">
+          {["", ...difficulties].map((diff) => (
+            <button
+              key={diff || "any"}
+              type="button"
+              className={`btn ${difficulty === diff ? "btn-primary" : "btn-outline-secondary"}`}
+              onClick={() => setDifficulty(diff)}
+            >
+              {diff ? diff.charAt(0).toUpperCase() + diff.slice(1) : "Any"}
+            </button>
+          ))}
+        </div>
 
-      <select
-        value={amount}
-        onChange={(e) => setAmount(Number(e.target.value))}
-      >
-        {amounts.map((num) => (
-          <option key={num} value={num}>
-            {num} Questions
-          </option>
-        ))}
-      </select>
+        <p className="form-label fw-semibold">How many questions?</p>
+        <div className="btn-group" role="group" aria-label="Number of questions">
+          {amounts.map((num) => (
+            <button
+              key={num}
+              type="button"
+              className={`btn ${amount === num ? "btn-primary" : "btn-outline-secondary"}`}
+              onClick={() => setAmount(num)}
+            >
+              {num}
+            </button>
+          ))}
+        </div>
+      </div>
 
-      <button onClick={handleStart} disabled={categoryLoading}>
-        Start Quiz
-      </button>
+      <div className="d-flex justify-content-between align-items-center gap-3">
+        <span className="text-secondary">
+          {amount} {categoryName} questions, {difficultyName}, about {minutes} min
+        </span>
+        <button
+          className="btn btn-primary btn-lg"
+          onClick={handleStart}
+          disabled={categoryLoading}
+        >
+          Start quiz
+        </button>
+      </div>
     </div>
   );
 }
