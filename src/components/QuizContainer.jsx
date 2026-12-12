@@ -188,15 +188,33 @@ function QuizContainer() {
   };
 
   if (loading) {
-    return <div>Loading questions...</div>;
+    return (
+      <div className="card p-5 text-center">
+        <div
+          className="spinner-border text-primary mx-auto mb-3"
+          role="status"
+        ></div>
+        <p className="text-secondary mb-0">Loading questions...</p>
+      </div>
+    );
   }
 
   if (error) {
     return (
-      <div className="error-box">
-        <p>{error}</p>
-        <button onClick={handleRetry}>Try Again</button>
-        <button onClick={handleBackToSettings}>Back to Settings</button>
+      <div className="error-box card p-4">
+        <h2 className="h5 fw-semibold mb-3">Couldn&apos;t start the quiz</h2>
+        <div className="alert alert-danger mb-4">{error}</div>
+        <div className="d-flex gap-2">
+          <button className="btn btn-primary" onClick={handleRetry}>
+            Try Again
+          </button>
+          <button
+            className="btn btn-outline-secondary"
+            onClick={handleBackToSettings}
+          >
+            Back to Settings
+          </button>
+        </div>
       </div>
     );
   }
