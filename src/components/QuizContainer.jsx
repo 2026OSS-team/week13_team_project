@@ -15,7 +15,7 @@ function QuizContainer() {
   const [error, setError] = useState(null);
   const [quizStarted, setQuizStarted] = useState(false);
   const [timeRemaining, setTimeRemaining] = useState(30);
-  const [showCorrectAnswers, setShowCorrectAnswers] = useState(false);
+  const [showWrongOnly, setShowWrongOnly] = useState(false);
   const [timeLeftList, setTimeLeftList] = useState([]);
   const [bestScore, setBestScore] = useState(() => {
     try {
@@ -183,20 +183,38 @@ function QuizContainer() {
     setUserAnswers([]);
     setTimeRemaining(30);
     setTimeLeftList([]);
-    setShowCorrectAnswers(false);
+    setShowWrongOnly(false);
     setIsNewBest(false);
   };
 
   if (loading) {
-    return <div>Loading questions...</div>;
+    return (
+      <div className="card p-5 text-center">
+        <div
+          className="spinner-border text-primary mx-auto mb-3"
+          role="status"
+        ></div>
+        <p className="text-secondary mb-0">Loading questions...</p>
+      </div>
+    );
   }
 
   if (error) {
     return (
-      <div className="error-box">
-        <p>{error}</p>
-        <button onClick={handleRetry}>Try Again</button>
-        <button onClick={handleBackToSettings}>Back to Settings</button>
+      <div className="error-box card p-4">
+        <h2 className="h5 fw-semibold mb-3">Couldn&apos;t start the quiz</h2>
+        <div className="alert alert-danger mb-4">{error}</div>
+        <div className="d-flex gap-2">
+          <button className="btn btn-primary" onClick={handleRetry}>
+            Try Again
+          </button>
+          <button
+            className="btn btn-outline-secondary"
+            onClick={handleBackToSettings}
+          >
+            Back to Settings
+          </button>
+        </div>
       </div>
     );
   }
@@ -206,49 +224,121 @@ function QuizContainer() {
   }
 
   if (quizCompleted) {
+    const score = calculateScore();
+    const skipped = questions.filter(
+      (_, i) => userAnswers[i] === undefined,
+    ).length;
+
     return (
       <div>
         <ScoreDisplay
-          score={calculateScore()}
+          score={score}
           total={questions.length}
+          skipped={skipped}
           bestScore={bestScore}
           isNewBest={isNewBest}
         />
-        <button onClick={() => setShowCorrectAnswers(!showCorrectAnswers)}>
-          {showCorrectAnswers ? "Hide" : "Show"} Correct Answers
-        </button>
-        {showCorrectAnswers && (
-          <div>
-            {questions.map((q, index) => (
-              <div key={index}>
-                <p>{q.text}</p>
-                <p>Your answer: {userAnswers[index] || "Not answered"}</p>
-                <p>Correct answer: {q.correctAnswer}</p>
-              </div>
-            ))}
+
+        <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <h2 className="h5 fw-semibold mb-0">Your answers</h2>
+          <div className="d-flex gap-2">
+            <button
+              className="btn btn-outline-secondary"
+              onClick={() => setShowWrongOnly(!showWrongOnly)}
+            >
+              {showWrongOnly ? "Show all" : "Only wrong answers"}
+            </button>
+            <button className="btn btn-primary" onClick={handleRestartQuiz}>
+              Restart quiz
+            </button>
           </div>
+        </div>
+
+        {questions.map((q, index) => {
+          const answer = userAnswers[index];
+          const isCorrect = answer === q.correctAnswer;
+          if (showWrongOnly && isCorrect) return null;
+
+          const status = isCorrect
+            ? "Correct"
+            : answer === undefined
+              ? "Skipped"
+              : "Wrong";
+          const badge = isCorrect
+            ? "bg-success-subtle text-success-emphasis"
+            : answer === undefined
+              ? "bg-secondary-subtle text-secondary-emphasis"
+              : "bg-danger-subtle text-danger-emphasis";
+
+          return (
+            <div key={index} className="card p-3 mb-3">
+              <div className="d-flex justify-content-between align-items-center mb-1">
+                <span className="text-secondary small">Question {index + 1}</span>
+                <span className={`badge rounded-pill ${badge}`}>{status}</span>
+              </div>
+              <p className="fw-semibold mb-2">{q.text}</p>
+              <p className="mb-1">
+                Your answer:{" "}
+                <span className={isCorrect ? "text-success" : "text-danger"}>
+                  {answer || "Not answered"}
+                </span>
+              </p>
+              {!isCorrect && (
+                <p className="mb-0">
+                  Correct answer:{" "}
+                  <span className="text-success">{q.correctAnswer}</span>
+                </p>
+              )}
+            </div>
+          );
+        })}
+
+        {showWrongOnly && score === questions.length && (
+          <div className="card p-3">No wrong answers. Perfect score!</div>
         )}
-        <button onClick={handleRestartQuiz}>Restart Quiz</button>
       </div>
     );
   }
 
+  const answered = userAnswers[currentQuestionIndex] !== undefined;
+  const timerColor =
+    timeRemaining <= 5
+      ? "text-danger"
+      : timeRemaining <= 10
+        ? "text-warning-emphasis"
+        : "";
+
   return (
     <div className="quiz-container">
+      <div className="d-flex justify-content-between align-items-end mb-2">
+        <span className="text-secondary">
+          Question {currentQuestionIndex + 1} of {questions.length}
+        </span>
+        <span className={`timer ${timerColor}`}>
+          {timeRemaining}
+          <small>s</small>
+        </span>
+      </div>
       <ProgressBar
         current={currentQuestionIndex + 1}
         total={questions.length}
       />
-      <div>
-        {timeRemaining === 0
-          ? "Time is up for this question"
-          : `Time remaining: ${timeRemaining} seconds`}
+
+      {timeRemaining === 0 && (
+        <p className="text-danger small mt-n2">Time is up for this question</p>
+      )}
+      {answered && timeRemaining > 0 && (
+        <p className="text-secondary small mt-n2">Answered · timer paused</p>
+      )}
+
+      <div className="card p-4 mb-4">
+        <Question
+          question={questions[currentQuestionIndex]}
+          selectedAnswer={userAnswers[currentQuestionIndex]}
+          onAnswerSelect={handleAnswerSelect}
+        />
       </div>
-      <Question
-        question={questions[currentQuestionIndex]}
-        selectedAnswer={userAnswers[currentQuestionIndex]}
-        onAnswerSelect={handleAnswerSelect}
-      />
+
       <NavigationButtons
         currentQuestionIndex={currentQuestionIndex}
         totalQuestions={questions.length}
