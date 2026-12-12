@@ -15,7 +15,7 @@ function QuizContainer() {
   const [error, setError] = useState(null);
   const [quizStarted, setQuizStarted] = useState(false);
   const [timeRemaining, setTimeRemaining] = useState(30);
-  const [showCorrectAnswers, setShowCorrectAnswers] = useState(false);
+  const [showWrongOnly, setShowWrongOnly] = useState(false);
   const [timeLeftList, setTimeLeftList] = useState([]);
   const [bestScore, setBestScore] = useState(() => {
     try {
@@ -183,7 +183,7 @@ function QuizContainer() {
     setUserAnswers([]);
     setTimeRemaining(30);
     setTimeLeftList([]);
-    setShowCorrectAnswers(false);
+    setShowWrongOnly(false);
     setIsNewBest(false);
   };
 
@@ -206,29 +206,78 @@ function QuizContainer() {
   }
 
   if (quizCompleted) {
+    const score = calculateScore();
+    const skipped = questions.filter(
+      (_, i) => userAnswers[i] === undefined,
+    ).length;
+
     return (
       <div>
         <ScoreDisplay
-          score={calculateScore()}
+          score={score}
           total={questions.length}
+          skipped={skipped}
           bestScore={bestScore}
           isNewBest={isNewBest}
         />
-        <button onClick={() => setShowCorrectAnswers(!showCorrectAnswers)}>
-          {showCorrectAnswers ? "Hide" : "Show"} Correct Answers
-        </button>
-        {showCorrectAnswers && (
-          <div>
-            {questions.map((q, index) => (
-              <div key={index}>
-                <p>{q.text}</p>
-                <p>Your answer: {userAnswers[index] || "Not answered"}</p>
-                <p>Correct answer: {q.correctAnswer}</p>
-              </div>
-            ))}
+
+        <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <h2 className="h5 fw-semibold mb-0">Your answers</h2>
+          <div className="d-flex gap-2">
+            <button
+              className="btn btn-outline-secondary"
+              onClick={() => setShowWrongOnly(!showWrongOnly)}
+            >
+              {showWrongOnly ? "Show all" : "Only wrong answers"}
+            </button>
+            <button className="btn btn-primary" onClick={handleRestartQuiz}>
+              Restart quiz
+            </button>
           </div>
+        </div>
+
+        {questions.map((q, index) => {
+          const answer = userAnswers[index];
+          const isCorrect = answer === q.correctAnswer;
+          if (showWrongOnly && isCorrect) return null;
+
+          const status = isCorrect
+            ? "Correct"
+            : answer === undefined
+              ? "Skipped"
+              : "Wrong";
+          const badge = isCorrect
+            ? "bg-success-subtle text-success-emphasis"
+            : answer === undefined
+              ? "bg-secondary-subtle text-secondary-emphasis"
+              : "bg-danger-subtle text-danger-emphasis";
+
+          return (
+            <div key={index} className="card p-3 mb-3">
+              <div className="d-flex justify-content-between align-items-center mb-1">
+                <span className="text-secondary small">Question {index + 1}</span>
+                <span className={`badge rounded-pill ${badge}`}>{status}</span>
+              </div>
+              <p className="fw-semibold mb-2">{q.text}</p>
+              <p className="mb-1">
+                Your answer:{" "}
+                <span className={isCorrect ? "text-success" : "text-danger"}>
+                  {answer || "Not answered"}
+                </span>
+              </p>
+              {!isCorrect && (
+                <p className="mb-0">
+                  Correct answer:{" "}
+                  <span className="text-success">{q.correctAnswer}</span>
+                </p>
+              )}
+            </div>
+          );
+        })}
+
+        {showWrongOnly && score === questions.length && (
+          <div className="card p-3">No wrong answers. Perfect score!</div>
         )}
-        <button onClick={handleRestartQuiz}>Restart Quiz</button>
       </div>
     );
   }

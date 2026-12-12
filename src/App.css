@@ -64,3 +64,14 @@
 .answer-option.dim {
   color: #6e7781;
 }
+
+.score-big {
+  font-size: 4rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.count-box {
+  border-radius: 8px;
+  padding: 8px 12px;
+}
