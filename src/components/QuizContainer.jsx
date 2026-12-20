@@ -17,13 +17,7 @@ function QuizContainer() {
   const [timeRemaining, setTimeRemaining] = useState(30);
   const [showWrongOnly, setShowWrongOnly] = useState(false);
   const [timeLeftList, setTimeLeftList] = useState([]);
-  const [bestScore, setBestScore] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem("bestScore"));
-    } catch {
-      return null;
-    }
-  });
+  const [bestScore, setBestScore] = useState(null);
   const [isNewBest, setIsNewBest] = useState(false);
   const [lastSettings, setLastSettings] = useState(null);
 
@@ -162,17 +156,31 @@ function QuizContainer() {
     return score;
   };
 
+  const getBestKey = ({ category, difficulty, amount }) =>
+    `bestScore-${category || "any"}-${difficulty || "any"}-${amount}`;
+
   useEffect(() => {
-    if (!quizCompleted || questions.length === 0) return;
+    if (!quizCompleted || questions.length === 0 || !lastSettings) return;
+
+    const key = getBestKey(lastSettings);
+    let saved = null;
+    try {
+      saved = JSON.parse(localStorage.getItem(key));
+    } catch {
+      saved = null;
+    }
 
     const score = calculateScore();
     const percent = Math.round((score / questions.length) * 100);
 
-    if (!bestScore || percent > bestScore.percent) {
+    if (score > 0 && (!saved || percent > saved.percent)) {
       const newBest = { score, total: questions.length, percent };
+      localStorage.setItem(key, JSON.stringify(newBest));
       setBestScore(newBest);
       setIsNewBest(true);
-      localStorage.setItem("bestScore", JSON.stringify(newBest));
+    } else {
+      setBestScore(saved);
+      setIsNewBest(false);
     }
   }, [quizCompleted]);
 
