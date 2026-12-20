@@ -48,7 +48,7 @@ function ScoreDisplay({ score, total, skipped, bestScore, isNewBest }) {
       )}
       {bestScore && (
         <p className="text-secondary mt-2 mb-0">
-          Best score: {bestScore.score} / {bestScore.total} ({bestScore.percent}%)
+          Best for these settings: {bestScore.score} / {bestScore.total} ({bestScore.percent}%)
         </p>
       )}
     </div>
